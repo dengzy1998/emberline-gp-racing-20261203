@@ -25,6 +25,9 @@ export function makeCar(def, track, slot) {
     gatesHit: new Array(8).fill(false),
     finished: false, finishTime: null, finishPlace: null,
     driftScore: 0, drifting: false, boostT: 0, offTrack: false,
+    // Nitro charge 0..100 (player only): racing charges it slowly,
+    // drifting charges it fast; SHIFT spends 50 for a 1.4s boost.
+    nitro: 50,
     wrongWay: false, wrongWayT: 0,
     speed: 0, latSpeed: 0,
     slot: slot || 0,
@@ -173,7 +176,7 @@ export function stepCar(car, inp, dt, track, fx) {
 // them and swap a little of their velocity, so the pack can jostle without
 // cars ever occupying the same spot.
 export function collideCars(cars) {
-  const R = 24; // sum of the two cars' bump radii, roughly
+  const R = 30; // sum of the two cars' bump radii, roughly (cars are ~1.25x v2)
   for (let i = 0; i < cars.length; i++) {
     for (let j = i + 1; j < cars.length; j++) {
       const a = cars[i];

@@ -119,8 +119,8 @@ export function runSelfTest(_world, seed) {
     const w0 = makeWorld({ mode: 'gp', carId: 'comet', trackId: 'ember', seed });
     check('starts-on-title', w0.screen === 'title', `screen=${w0.screen}`);
 
-    // 2. A Grand Prix grid has exactly five cars.
-    check('grid-has-five-cars', w0.cars.length === 5, `cars=${w0.cars.length}`);
+    // 2. A Grand Prix grid has exactly eight cars.
+    check('grid-has-eight-cars', w0.cars.length === 8, `cars=${w0.cars.length}`);
 
     // 3. The countdown lights run and the race starts.
     const w3 = makeWorld({ mode: 'gp', carId: 'comet', trackId: 'ember', seed });
@@ -143,7 +143,7 @@ export function runSelfTest(_world, seed) {
     const finished = finishRace(w5, 300);
     check('race-finishes', finished, `screen=${w5.screen} raceTime=${w5.raceTime.toFixed(1)}s`);
     check('finish-has-position',
-      finished && w5.results && w5.results.playerPlace >= 1 && w5.results.playerPlace <= 5,
+      finished && w5.results && w5.results.playerPlace >= 1 && w5.results.playerPlace <= 8,
       `place=${w5.results ? w5.results.playerPlace : 'none'}`);
     check('finish-has-lap-times',
       finished && w5.player.lapTimes.length === 3,

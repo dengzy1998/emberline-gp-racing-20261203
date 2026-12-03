@@ -69,7 +69,8 @@ export function endFrame(input) {
 }
 
 // Driving input for the player car from keys and (optionally) the mouse.
-// steer: -1 left .. +1 right. throttle/brake/hand are booleans.
+// steer: -1 left .. +1 right. throttle/brake/hand/nitro are booleans;
+// nitro is SHIFT (e.key 'Shift'), spent in world.js.
 export function playerDrive(input, useMouseSteer) {
   const left = keyDown(input, 'a', 'arrowleft');
   const right = keyDown(input, 'd', 'arrowright');
@@ -77,11 +78,12 @@ export function playerDrive(input, useMouseSteer) {
   let throttle = keyDown(input, 'w', 'arrowup');
   const brake = keyDown(input, 's', 'arrowdown');
   const hand = keyDown(input, ' ');
+  const nitro = keyDown(input, 'Shift');
   if (useMouseSteer && input.mouse.down) {
     // Steer toward the pointer's horizontal offset from screen centre.
     const off = (input.mouse.x - 640) / 640;
     steer = Math.max(-1, Math.min(1, off * 1.6));
     throttle = true;
   }
-  return { throttle, brake, steer, hand };
+  return { throttle, brake, steer, hand, nitro };
 }

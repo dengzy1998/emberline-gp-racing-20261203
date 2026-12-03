@@ -35,7 +35,9 @@ export function makeWorld(opts) {
   cars.push(player);
   // Rivals take the grid slots behind the player — Grand Prix only. Time
   // Trial is solo vs the ghost. Exactly RIVAL_COUNT rivals: every car def
-  // except the player's — see rivalCarIds().
+  // except the player's — see rivalCarIds(). Skills are kept tight
+  // (0.95 down to 0.83) so the 8-car pack stays bunched and the race reads
+  // as a close field, not a strung-out procession.
   const ids = mode === 'gp' ? rivalCarIds(carId) : [];
   const brains = [];
   ids.forEach((id, i) => {
@@ -43,7 +45,7 @@ export function makeWorld(opts) {
     cars.push(rival);
     // Skills spread the field: the first rival is quickest, the last
     // laziest; line offsets keep them from stacking on one racing line.
-    brains.push(makeBrain(rival, 0.92 - i * 0.05, [-16, 14, -8, 20][i] || 0));
+    brains.push(makeBrain(rival, 0.95 - i * 0.02, [-16, 14, -8, 20, -24, 6, -12][i] || 0));
   });
   // Grid: player on pole (slot 0), rivals behind in slot order.
   cars.forEach((car, i) => placeOnGrid(car, gridPose(track, i), track.n));
@@ -291,6 +293,16 @@ export function update(world, input, dt, drive) {
   if (world.player.drifting && !wasDrifting) {
     showBanner(world, 'DRIFT!', '#b678f2', 0.9);
   }
+  // Nitro: SHIFT spends 50 charge for a 1.4s boost (same +260 top speed as
+  // the pads, same flame feedback). Charge builds while racing and faster
+  // while drifting; only the player has it.
+  if (pDrive.nitro && world.player.nitro >= 50 && world.player.boostT <= 0 && world.player.speed > 100) {
+    world.player.boostT = 1.4;
+    world.player.nitro -= 50;
+    showBanner(world, 'NITRO!', '#ff9a3f', 1.0);
+    audioBoost(world.audio);
+  }
+  world.player.nitro = Math.min(100, world.player.nitro + dt * (world.player.drifting ? 30 : 6));
   // Ghost records the player's pose through the lap (trial + GP alike;
   // only the trial screen draws it).
   if (world.player.armed && !world.player.finished) {

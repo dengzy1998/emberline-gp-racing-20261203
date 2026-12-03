@@ -167,12 +167,14 @@ export function gridPose(track, slot) {
   const n = track.n;
   const row = Math.floor(slot / 2);
   const side = slot % 2 === 0 ? -1 : 1;
-  const back = 34 + row * 26;
+  // Rows 52 apart: the cars are ~51 long at v2.1 scale, so a row gap of 52
+  // keeps the 8-car grid from overlapping nose-to-tail at the start.
+  const back = 46 + row * 52;
   const idx = wrapIndex(-back, n);
   const s = sampleAt(track, idx);
   const nx = -Math.sin(s.angle);
   const ny = Math.cos(s.angle);
-  const latOff = side * 30;
+  const latOff = side * 34;
   return {
     x: s.x + nx * latOff,
     y: s.y + ny * latOff,

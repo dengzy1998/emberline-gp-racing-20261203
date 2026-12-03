@@ -6,13 +6,13 @@ export const VIEW_W = 1280;
 export const VIEW_H = 720;
 export const LAPS = 3;
 export const GATE_COUNT = 8;
-export const RIVAL_COUNT = 4;
+export const RIVAL_COUNT = 7;
 export const HALF_WIDTH = 78;
 export const RUNOFF = 46;
 export const BOOST_TOP = 260; // extra top speed while a boost pad is active
 export const BOOST_TIME = 1.6; // seconds of boost per pad
 export const OFFTRACK_ACCEL = 0.45; // accel multiplier off the asphalt
-export const POINTS = [25, 18, 15, 12, 10]; // GP points by finishing place
+export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4]; // GP points by finishing place (8-car field)
 export const KMH = 0.35; // world units/s -> km/h on the speedometer
 
 // How hard a car can corner: target speed through a bend of curvature k is
@@ -58,12 +58,27 @@ export const CARS = {
     color: '#9aa7b5', accent: '#3d4750', body: 'hatch',
     topSpeed: 590, accel: 440, grip: 1.05, steer: 2.8,
   },
+  ember: {
+    id: 'ember', name: 'EMBER X', blurb: 'AI rival — orange ember coupe',
+    color: '#ff7a1a', accent: '#7d3a00', body: 'coupe',
+    topSpeed: 610, accel: 420, grip: 1.0, steer: 2.9,
+  },
+  nova: {
+    id: 'nova', name: 'NOVA S', blurb: 'AI rival — cyan open-wheeler',
+    color: '#22d3ee', accent: '#0b5a6b', body: 'formula',
+    topSpeed: 680, accel: 380, grip: 0.9, steer: 3.1,
+  },
+  rush: {
+    id: 'rush', name: 'RUSH GT', blurb: 'AI rival — pink grippy hatch',
+    color: '#ff4d8d', accent: '#7d1038', body: 'hatch',
+    topSpeed: 580, accel: 460, grip: 1.12, steer: 2.7,
+  },
 };
 
 export const PLAYER_CAR_IDS = ['comet', 'falcon', 'badger'];
 
-// Exactly RIVAL_COUNT rivals: every car except the player's. With five car
-// defs this always yields four — never build the list by hand.
+// Exactly RIVAL_COUNT rivals: every car except the player's. With eight car
+// defs this always yields seven — never build the list by hand.
 export function rivalCarIds(playerId) {
   return Object.keys(CARS).filter((id) => id !== playerId);
 }
@@ -124,6 +139,6 @@ export const TRACKS = {
 export const TRACK_IDS = ['ember', 'serpent', 'clover'];
 
 export const MODES = {
-  gp: { id: 'gp', name: 'GRAND PRIX', blurb: '3 laps vs 4 rivals — points for places' },
+  gp: { id: 'gp', name: 'GRAND PRIX', blurb: '3 laps vs 7 rivals — points for places' },
   trial: { id: 'trial', name: 'TIME TRIAL', blurb: '3 laps solo vs your best-lap ghost' },
 };

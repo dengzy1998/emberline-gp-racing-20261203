@@ -3,7 +3,7 @@
 // browser loads offline (game/index.html and its ES modules, no library, no network request).
 // This entrypoint copies game/ and screenshots/ from beside this file to /output and writes
 // /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
-// The race: 3 laps, 5 cars, 3 tracks around a volcano, with drift scoring and a live HUD;
+// The race: 3 laps, 8 cars, 3 tracks around a volcano, with drift scoring, nitro boosts and a live HUD;
 // screenshots/ holds 4 frames (race, start, finish, title — the first by name is the cover).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
@@ -41,7 +41,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
-  console.log('EMBERLINE GP: dossier written — 3 laps · 5 cars · 3 tracks, drift the volcano');
+  console.log('EMBERLINE GP: dossier written — 3 laps · 8 cars · 3 tracks, drift the volcano');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The

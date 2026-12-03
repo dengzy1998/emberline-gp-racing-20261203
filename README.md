@@ -10,18 +10,19 @@ A top-down 2D circuit racer for the [best racing game bounty](https://make.fun/b
 
 Serve the game (`node serve.ts`, then open http://localhost:8080) or open `game/index.html` from any static server.
 
-- **Grand Prix** — 3 laps against 4 AI rivals, points for places (25/18/15/12/10)
+- **Grand Prix** — 3 laps against 7 AI rivals, points for places (25/18/15/12/10/8/6/4)
 - **Time Trial** — 3 laps solo against your best-lap ghost car
 - **3 cars**: COMET GT (balanced coupe), FALCON R (fastest formula car), BADGER X (grippy hatch)
 - **3 tracks**: EMBER LOOP (hairpin), SERPENT COAST (S-curves), CLOVER BOWL (tight 270s)
 
-Controls: **W/UP** accelerate · **S/DOWN** brake/reverse · **A/D** steer · **SPACE** handbrake drift (banks drift points, lays tyre marks and smoke) · **P** pause · **R** restart · **T** title · **M** mute. Mouse steer: hold click and point where to go. Title-screen cards are clickable; arrow keys pick too.
+Controls: **W/UP** accelerate · **S/DOWN** brake/reverse · **A/D** steer · **SPACE** handbrake drift (banks drift points, lays tyre marks and smoke) · **SHIFT** nitro boost (spend 50 charge; drifting charges it fast) · **P** pause · **R** restart · **T** title · **M** mute. Mouse steer: hold click and point where to go. Title-screen cards are clickable; arrow keys pick too.
 
 ## What makes it a race, not a drive
 
 - 8 gates per lap — a lap counts only after every gate is passed, so cutting the course banks nothing
 - Countdown lights (3-2-1-GO) with locked controls; corners have a target speed from curvature, so braking early wins time
 - Boost pads (+260 top speed for 1.6s), off-track slowdown (45% accel + drag), wall runoff, car-to-car bumps, rubber-band AI that keeps the field close
+- Nitro (SHIFT): racing charges it, drifting charges it fast; spend 50 charge for a 1.4s +260 boost with flame feedback — the meter sits bottom-centre with a big % readout
 - Results screen with position, total, best lap, all 3 lap times, drift score, points and the full order
 
 ## Build it
