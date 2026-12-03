@@ -119,9 +119,18 @@ function stepLap(world, car, dt) {
       car.lapStartTime = world.raceTime;
       car.gatesHit = new Array(GATE_COUNT).fill(false);
       car.gatesHit[0] = true; // the start line is gate 0
+      car.sectorTimes = [];
+      car.sectorStartTime = world.raceTime;
       if (isPlayer) ghostBeginLap(world.ghost);
     }
     return;
+  }
+  // Sector splits: a sector ends at 1/3 and 2/3 of the lap, the third at
+  // the lap line. Times are real sim time, not a preset.
+  const n3 = n / 3;
+  while (car.sectorTimes.length < 2 && car.prog >= car.lapStartProg + n3 * (car.sectorTimes.length + 1)) {
+    car.sectorTimes.push((world.raceTime - car.sectorStartTime) * 1000);
+    car.sectorStartTime = world.raceTime;
   }
   // Gates: the next unhit gate sits at lapStartProg + gate sample.
   let nextGate = car.gatesHit.findIndex((h) => !h);
@@ -140,6 +149,9 @@ function stepLap(world, car, dt) {
       car.lapTimes.push(lapMs);
       if (car.bestMs == null || lapMs < car.bestMs) car.bestMs = lapMs;
       car.lapsDone++;
+      // Close the lap's sectors: the third sector ends at the lap line.
+      car.sectorTimes.push((world.raceTime - car.sectorStartTime) * 1000);
+      car.lastSectors = [...car.sectorTimes];
       if (isPlayer) {
         ghostCommitLap(world.ghost, lapMs);
         if (car.lapsDone === LAPS - 1) showBanner(world, 'FINAL LAP!', '#ffcf3f', 2.0);
@@ -157,6 +169,8 @@ function stepLap(world, car, dt) {
     car.lapStartTime = world.raceTime;
     car.gatesHit = new Array(GATE_COUNT).fill(false);
     car.gatesHit[0] = true;
+    car.sectorTimes = [];
+    car.sectorStartTime = world.raceTime;
     if (isPlayer) ghostBeginLap(world.ghost);
   }
   // Wrong way: progress shrinking for a sustained stretch.

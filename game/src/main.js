@@ -23,6 +23,8 @@ export function boot() {
   const q = query();
   const seed = parseInt(q.get('seed') || '1', 10) || 1;
   const world = makeWorld({ mode: 'gp', carId: 'comet', trackId: 'ember', seed });
+  // Exposed for headless verification (self-test / shot staging checks).
+  window.__world = world;
   const input = makeInput(canvas);
 
   window.addEventListener('keydown', (e) => {

@@ -18,6 +18,10 @@ export function makeCar(def, track, slot) {
     sample: 0, prog: 0, // prog: unwrapped sample progress along the loop
     lapStartProg: 0, lapStartTime: 0,
     armed: false, lapsDone: 0, lapTimes: [], bestMs: null,
+    // Sector splits (3 per lap, by lap fraction): times in ms for the
+    // current lap so far, and the last completed lap's three sectors.
+    // sectorStartTime is raceTime at the current sector's start.
+    sectorTimes: [], sectorStartTime: 0, lastSectors: null,
     gatesHit: new Array(8).fill(false),
     finished: false, finishTime: null, finishPlace: null,
     driftScore: 0, drifting: false, boostT: 0, offTrack: false,

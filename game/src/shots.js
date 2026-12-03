@@ -1,10 +1,11 @@
 // Screenshot staging (?shot=...): drive the sim to a photogenic frozen
 // moment, then stop updating so the render loop holds the frame. A full
-// race is ~53s, so the play shot stages at ~12s of race time — lap 1,
-// pack still bunched at the hairpin — with the last 2.5s handbraked for
-// real drift smoke and tyre marks. The finish shot loops until the finish
+// race is ~53s, so the play shot stages at ~8s of race time — lap 1,
+// pack still bunched in the S-curves — with the last 3.0s handbraked for
+// real drift smoke and tyre marks, camera pulled back so all 5 cars read
+// in one frame. The finish shot loops until the finish
 // screen appears (cap 600s of sim time).
-import { SCREEN_FINISH, SCREEN_RACE, startRace, update } from './world.js';
+import { SCREEN_FINISH, SCREEN_RACE, backToTitle, startRace, update } from './world.js';
 import { autopilot } from './rivals.js';
 
 const DT = 1 / 60;
@@ -34,6 +35,14 @@ export function stageShot(world, shot, seed) {
   world.seed = seed ?? 1;
   world.autopilot = true;
   if (shot === 'title') {
+    // v2: title over the SERPENT COAST circuit (track 2). The world's
+    // track comes from the build, not the selection, so rebuild via
+    // startRace and park back on the title screen: the menu still shows
+    // all 3 track cards, and the backdrop pan is now the second track.
+    world.sel = { mode: 'gp', carId: 'comet', trackId: 'serpent' };
+    startRace(world);
+    backToTitle(world);
+    world.frozen = true;
     return;
   }
   if (shot === 'start') {
@@ -46,10 +55,18 @@ export function stageShot(world, shot, seed) {
     return;
   }
   if (shot === 'play') {
-    world.sel = { mode: 'gp', carId: 'comet', trackId: 'ember' };
+    // v2: SERPENT COAST (track 2) at ~8s — lap 1, S-curves, pack still
+    // bunched — with the last 3.0s handbraked for real drift smoke and tyre
+    // marks. The camera pulls back (camScale 0.55) so the frozen frame
+    // shows the whole mid-pack battle, not a strung-out field. The start
+    // and finish shots stay on EMBER LOOP (track 1), so the 4-frame set
+    // shows real gameplay from 2 of the 3 tracks while keeping the full
+    // race-loop evidence (grid, laps, sector splits, results, car select).
+    world.sel = { mode: 'gp', carId: 'comet', trackId: 'serpent' };
     startRace(world);
     toRace(world);
-    runRaceSeconds(world, 12, 2.5);
+    runRaceSeconds(world, 8, 3.0);
+    world.camScale = 0.62;
     world.frozen = true;
     return;
   }

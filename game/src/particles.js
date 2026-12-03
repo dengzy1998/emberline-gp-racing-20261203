@@ -25,7 +25,9 @@ export function makeFx(particles) {
           x: px, y: py,
           vx: -car.vx * 0.12 + (Math.random() - 0.5) * 24,
           vy: -car.vy * 0.12 + (Math.random() - 0.5) * 24,
-          r: 7 + Math.random() * 5, life: 0.65, max: 0.65,
+          // v2: bigger puffs (r 9–16) so drift smoke still reads when the
+          // cover shot pulls the camera back for the whole pack.
+          r: 9 + Math.random() * 7, life: 0.65, max: 0.65,
         });
       }
       if (particles.smoke.length > 320) particles.smoke.splice(0, particles.smoke.length - 320);

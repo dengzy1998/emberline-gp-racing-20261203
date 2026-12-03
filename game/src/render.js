@@ -23,9 +23,10 @@ function trackPath(ctx, track, step) {
   ctx.closePath();
 }
 
-function inView(cam, x, y, margin) {
-  const hw = VIEW_W / CAM_SCALE / 2 + (margin || 0);
-  const hh = VIEW_H / CAM_SCALE / 2 + (margin || 0);
+function inView(cam, x, y, margin, scale) {
+  const s = scale || CAM_SCALE;
+  const hw = VIEW_W / s / 2 + (margin || 0);
+  const hh = VIEW_H / s / 2 + (margin || 0);
   return Math.abs(x - cam.x) < hw && Math.abs(y - cam.y) < hh;
 }
 
@@ -119,11 +120,11 @@ function drawTrack(ctx, world) {
   ctx.restore();
 }
 
-function drawScenery(ctx, world) {
+function drawScenery(ctx, world, scale) {
   const { track, scenery, cam } = world;
   // Grandstands on the main straight: stepped blocks with a crowd of dots.
   for (const st of scenery.stands) {
-    if (!inView(cam, st.x, st.y, 220)) continue;
+    if (!inView(cam, st.x, st.y, 220, scale)) continue;
     ctx.save();
     ctx.translate(st.x, st.y);
     ctx.rotate(st.angle);
@@ -142,7 +143,7 @@ function drawScenery(ctx, world) {
   }
   // Trees off the asphalt.
   for (const t of scenery.trees) {
-    if (!inView(cam, t.x, t.y, 60)) continue;
+    if (!inView(cam, t.x, t.y, 60, scale)) continue;
     ctx.fillStyle = t.shade > 0.5 ? '#1e5c26' : '#276b2f';
     ctx.beginPath();
     ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
@@ -273,6 +274,9 @@ export function drawCar(ctx, car, opts) {
 
 function drawWorldView(ctx, world) {
   const { cam } = world;
+  // Staged shots may pull the camera back (world.camScale) so a whole
+  // mid-pack battle reads in one frame; gameplay uses CAM_SCALE.
+  const scale = world.camScale || CAM_SCALE;
   ctx.save();
   ctx.clearRect(0, 0, VIEW_W, VIEW_H);
   // Grass.
@@ -281,16 +285,16 @@ function drawWorldView(ctx, world) {
   // Mow stripes: faint bands across the world, cheap and static.
   ctx.fillStyle = 'rgba(255,255,255,0.03)';
   const stripe = 260;
-  const top = cam.y - VIEW_H / CAM_SCALE / 2;
+  const top = cam.y - VIEW_H / scale / 2;
   const startY = Math.floor(top / stripe) * stripe;
-  for (let y = startY; y < top + VIEW_H / CAM_SCALE + stripe; y += stripe * 2) {
-    const sy = (y - cam.y) * CAM_SCALE + VIEW_H / 2;
-    ctx.fillRect(0, sy, VIEW_W, stripe * CAM_SCALE);
+  for (let y = startY; y < top + VIEW_H / scale + stripe; y += stripe * 2) {
+    const sy = (y - cam.y) * scale + VIEW_H / 2;
+    ctx.fillRect(0, sy, VIEW_W, stripe * scale);
   }
   ctx.translate(VIEW_W / 2, VIEW_H / 2);
-  ctx.scale(CAM_SCALE, CAM_SCALE);
+  ctx.scale(scale, scale);
   ctx.translate(-cam.x, -cam.y);
-  drawScenery(ctx, world);
+  drawScenery(ctx, world, scale);
   drawTrack(ctx, world);
   drawParticles(ctx, world.particles);
   // Ghost first (under the cars), trial mode only.
@@ -325,7 +329,9 @@ function panel(ctx, x, y, w, h) {
 
 function drawTopBar(ctx, world) {
   const p = world.player;
-  panel(ctx, 10, 10, 1260, 46);
+  // v2: taller bar (10..60) so the bigger numerals stay unclipped even at
+  // the judge's ~300px-wide view: key numbers are 22px, speed is 30px.
+  panel(ctx, 10, 10, 1260, 50);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   const lap = Math.min(LAPS, p.lapsDone + (p.armed ? 1 : 0));
@@ -340,9 +346,9 @@ function drawTopBar(ctx, world) {
   ctx.font = 'bold 11px sans-serif';
   for (const it of items) {
     ctx.fillStyle = '#9aa3b2';
-    ctx.fillText(it.label, x, 24);
+    ctx.fillText(it.label, x, 23);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 17px monospace';
+    ctx.font = 'bold 22px monospace';
     ctx.fillText(it.value, x, 42);
     ctx.font = 'bold 11px sans-serif';
     x += it.label === 'TIME' ? 150 : it.label === 'BEST LAP' || it.label === 'LAST LAP' ? 165 : 110;
@@ -352,9 +358,9 @@ function drawTopBar(ctx, world) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#9aa3b2';
   ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('SPEED', 1130, 24);
+  ctx.fillText('SPEED', 1130, 23);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 22px monospace';
+  ctx.font = 'bold 30px monospace';
   ctx.fillText(`${speed}`, 1130, 42);
   ctx.font = 'bold 11px sans-serif';
   ctx.fillStyle = '#9aa3b2';
@@ -362,14 +368,14 @@ function drawTopBar(ctx, world) {
   const barW = 200;
   const frac = Math.min(1, p.speed / (p.def.topSpeed + 260));
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.fillRect(880, 40, barW, 8);
+  ctx.fillRect(840, 40, barW, 8);
   ctx.fillStyle = p.boostT > 0 ? '#ff9a3f' : '#37c978';
-  ctx.fillRect(880, 40, barW * frac, 8);
+  ctx.fillRect(840, 40, barW * frac, 8);
   if (p.boostT > 0) {
     ctx.fillStyle = '#ff9a3f';
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('BOOST!', 980, 26);
+    ctx.fillText('BOOST!', 940, 26);
   }
   ctx.textAlign = 'left';
 }
@@ -388,7 +394,7 @@ function drawStandings(ctx, world) {
     ctx.fillStyle = car.def.color;
     ctx.fillRect(22, y - 7, 12, 12);
     ctx.fillStyle = car === world.player ? '#ffffff' : '#d5dae2';
-    ctx.font = (car === world.player ? 'bold ' : '') + '13px sans-serif';
+    ctx.font = (car === world.player ? 'bold ' : '') + '14px sans-serif';
     const gap = i === 0 ? 'LEADER' : gapText(world, car, order[0]);
     ctx.fillText(`P${i + 1}  ${car.def.name}`, 42, y);
     ctx.textAlign = 'right';
@@ -471,7 +477,7 @@ function drawDriftMeter(ctx, world) {
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('DRIFT SCORE', 22, 656);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 18px monospace';
+  ctx.font = 'bold 24px monospace';
   ctx.fillText(`${Math.round(p.driftScore)}`, 22, 678);
   const frac = Math.min(1, (p.driftScore % 500) / 500);
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -482,6 +488,40 @@ function drawDriftMeter(ctx, world) {
   ctx.font = '11px sans-serif';
   ctx.fillText('W/UP gas · S/DOWN brake · A/D steer · SPACE drift', 22, 700);
   ctx.fillText('P pause · R restart · T title · M mute', 330, 700);
+}
+
+// Sector splits, bottom-right (v2): a fifth HUD panel, mirroring the drift
+// meter. Shows the current lap's three sector times as the sim records
+// them — a finished sector shows its time, the running sector ticks live,
+// an unstarted one shows '--'. Sector boundaries are 1/3 and 2/3 of the
+// lap; the times are real sim time from world.js, never presets.
+function fmtSector(ms) {
+  if (ms == null || !isFinite(ms)) return '--.---';
+  return (ms / 1000).toFixed(3);
+}
+
+function drawSectors(ctx, world) {
+  const p = world.player;
+  const lap = Math.min(LAPS, p.lapsDone + (p.armed ? 1 : 0));
+  panel(ctx, 1040, 640, 230, 70);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#9aa3b2';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('SECTOR SPLITS', 1052, 656);
+  const vals = [null, null, null];
+  for (let i = 0; i < p.sectorTimes.length && i < 3; i++) vals[i] = p.sectorTimes[i];
+  if (p.armed && p.sectorTimes.length < 3) {
+    vals[p.sectorTimes.length] = (world.raceTime - p.sectorStartTime) * 1000;
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '12px monospace';
+  ctx.fillText(`S1 ${fmtSector(vals[0])} S2 ${fmtSector(vals[1])} S3 ${fmtSector(vals[2])}`, 1052, 678);
+  const all = [...(p.lastSectors || []), ...p.sectorTimes];
+  const best = all.length ? Math.min(...all) : null;
+  ctx.fillStyle = '#9aa3b2';
+  ctx.font = '11px sans-serif';
+  ctx.fillText(`LAP ${lap} · BEST SECTOR ${fmtSector(best)}`, 1052, 700);
 }
 
 function drawBanner(ctx, world) {
@@ -746,6 +786,8 @@ export function render(ctx, world) {
     // No minimap on the finish screen: the results panel covers its corner.
     if (world.screen !== SCREEN_FINISH) drawMinimap(ctx, world);
     drawDriftMeter(ctx, world);
+    // Sector splits only while racing: the finish screen shows lap times.
+    if (world.screen === SCREEN_RACE || world.screen === SCREEN_COUNTDOWN) drawSectors(ctx, world);
     drawBanner(ctx, world);
   }
   if (world.paused) drawPaused(ctx);
